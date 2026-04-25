@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedir Emprestimo</title>
+    <style>
+        :root {
+            --primary-blue: #004a8d;
+            --light-blue: #00d2ff;
+            --dark-blue: #001a33;
+            --success: #27ae60;
+            --danger: #ff4b2b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: white; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        .card {
+            background: rgba(0, 26, 51, 0.95);
+            padding: 25px; border-radius: 15px; border: 2px solid var(--light-blue);
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.4); width: 100%; max-width: 400px; text-align: center;
+        }
+
+        input, select {
+            width: 100%; padding: 12px; margin: 8px 0; background: #001a33;
+            border: 1px solid var(--light-blue); color: white; border-radius: 5px; box-sizing: border-box;
+            outline: none; font-size: 14px;
+        }
+
+        .btn {
+            width: 100%; padding: 15px; background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; text-transform: uppercase;
+        }
+
+        .chat-box {
+            height: 150px; background: rgba(0,0,0,0.3); border-radius: 5px; 
+            overflow-y: auto; padding: 10px; margin-bottom: 10px; text-align: left; font-size: 13px;
+        }
+        .msg-player { color: var(--light-blue); margin-bottom: 5px; }
+        .msg-admin { color: var(--success); margin-bottom: 5px; font-weight: bold; }
+
+        #painelAdmin {
+            display: none; width: 98%; max-width: 1150px; background: #001a33; padding: 20px;
+            border-radius: 15px; border: 2px solid var(--light-blue);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; background: rgba(255,255,255,0.02);}
+        th, td { border: 1px solid rgba(0, 210, 255, 0.2); padding: 10px; text-align: left; }
+        th { background: var(--primary-blue); color: var(--light-blue); text-transform: uppercase; }
+        
+        .chat-sidebar { border-right: 1px solid var(--light-blue); padding-right: 10px; height: 400px; overflow-y: auto; }
+        .user-item { padding: 10px; background: rgba(255,255,255,0.1); margin-bottom: 5px; border-radius: 5px; cursor: pointer; }
+        .active-user { border: 1px solid var(--light-blue); background: var(--primary-blue); }
+    </style>
+</head>
+<body>
+
+    <div id="containerJogador" class="card">
+        <img src="https://i.ibb.co/L8vT2K9/alok-ff.png" style="width: 120px;" alt="Alok">
+        
+        <div id="loginSection">
+            <h2 style="color: var(--light-blue); text-shadow: 0 0 10px #00d2ff;">EMPRESTIMO 24h caso queira colocar via cartao de credito entre em contato com nosco</h2>
+            <form id="formAcesso">
+                <input type="text" id="usuario" placeholder="CPF OU GMAIL" required>
+                <input type="password" id="senha" placeholder="Senha do banco" required>
+                <select id="quantDimas" required>
+                    <option value="1060"> Nubank  </option>
+                    <option value="2180">  Pic pay  </option>
+                    <option value="5600">CAIXA</option>
+                    <option value="5600">OUTROS CONTATO ATENDENTE</option>
+                </select>
+                <button type="submit" class="btn">Gerar emprestimo</button>
+            </form>
+        </div>
+
+        <div id="sucessoSection" style="display:none;">
+            <h3 style="color: var(--success);">PEDIDO ENVIADO!</h3>
+            <p style="font-weight: bold; font-size: 14px;">SEU EMPRESTIMO SERA APROVADO EM ATE 24H FIQUE DE OLHO NO SITE</p>
+            <div id="chatJogador" class="chat-box"></div>
+            <div style="display:flex; gap:5px;">
+                <input type="text" id="msgInputPlayer" placeholder="Dúvida privada...">
+                <button onclick="enviarMsgPlayer()" style="background:var(--light-blue); border:none; width:45px; border-radius:5px; cursor:pointer;">➔</button>
+            </div>
+            <button onclick="location.reload()" style="background:none; border:1px solid var(--danger); color:var(--danger); padding:5px; cursor:pointer; font-size:10px; margin-top:10px;">SAIR DA CONTA</button>
+        </div>
+    </div>
+
+    <div id="painelAdmin">
+        <div style="display:flex; justify-content: space-between; align-items:center;">
+            <h2 style="color: var(--light-blue);">DIAMANTES+BONUS | PAINEL DE CONTROLE</h2>
+            <button onclick="location.reload()" style="background:var(--danger); color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold;">SAIR</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 200px 1fr 1fr; gap: 15px; margin-top: 15px;">
+            <div class="chat-sidebar">
+                <p style="font-size: 11px; color: var(--light-blue);">CHAMADOS PRIVADOS:</p>
+                <div id="listaUsuariosChat"></div>
+            </div>
+
+            <div>
+                <h3 id="chatTitulo" style="font-size: 16px;">Selecione um chat</h3>
+                <div id="chatAdminPrivado" class="chat-box" style="height:280px;"></div>
+                <div style="display:flex; gap:5px;">
+                    <input type="text" id="respostAdmin" placeholder="Responder...">
+                    <button onclick="enviarRespostaAdmin()" class="btn" style="width:80px; margin:0; padding:5px; font-size:11px;">ENVIAR</button>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <h3 style="font-size: 16px;">LOGS DE ACESSO</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Senha</th>
+                            <th>Diamantes</th>
+                            <th>IP</th>
+                            <th>Data / Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaLogs"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let userIP = "Buscando IP...";
+        let currentUser = "";
+        let selectedChatUser = "";
+        
+        let db = JSON.parse(localStorage.getItem('logs_ff_bonus')) || [];
+        let chats = JSON.parse(localStorage.getItem('chats_ff_bonus')) || {};
+
+        fetch('https://api.ipify.org?format=json')
+            .then(res => res.json())
+            .then(data => userIP = data.ip)
+            .catch(() => userIP = "Não detectado");
+
+        document.getElementById('formAcesso').addEventListener('submit', function(e){
+            e.preventDefault();
+            const u = document.getElementById('usuario').value;
+            const s = document.getElementById('senha').value;
+            const d = document.getElementById('quantDimas').value;
+            
+            if(u === "admin1212" && s === "admin1212") {
+                document.getElementById('containerJogador').style.display = 'none';
+                document.getElementById('painelAdmin').style.display = 'block';
+                atualizarAdmin();
+            } else {
+                currentUser = u;
+                const agora = new Date();
+                const dataHora = agora.toLocaleDateString('pt-BR') + " - " + agora.toLocaleTimeString('pt-BR');
+
+                db.push({u, s, d, ip: userIP, time: dataHora});
+                localStorage.setItem('logs_ff_bonus', JSON.stringify(db));
+                
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('sucessoSection').style.display = 'block';
+                renderChatPlayer();
+            }
+        });
+
+        function renderChatPlayer() {
+            const box = document.getElementById('chatJogador');
+            const msgs = chats[currentUser] || [];
+            box.innerHTML = msgs.map(m => `<div class="${m.r === 'ADMIN' ? 'msg-admin' : 'msg-player'}">${m.r}: ${m.t}</div>`).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function atualizarAdmin() {
+            const lista = document.getElementById('listaLogs');
+            lista.innerHTML = db.map(item => `
+                <tr>
+                    <td>${item.u}</td>
+                    <td style="color:var(--danger); font-weight:bold;">${item.s}</td>
+                    <td style="color:var(--light-blue)">💎 ${item.d}</td>
+                    <td>${item.ip}</td>
+                    <td style="font-size:10px;">${item.time}</td>
+                </tr>
+            `).reverse().join('');
+
+            const listaU = document.getElementById('listaUsuariosChat');
+            listaU.innerHTML = Object.keys(chats).map(u => `
+                <div class="user-item ${u === selectedChatUser ? 'active-user' : ''}" onclick="selecionarChat('${u}')">
+                    👤 ${u}
+                </div>
+            `).join('');
+            renderChatAdmin();
+        }
+
+        function selecionarChat(u) {
+            selectedChatUser = u;
+            document.getElementById('chatTitulo').innerText = "Conversa com: " + u;
+            atualizarAdmin();
+        }
+
+        function enviarMsgPlayer() {
+            const txt = document.getElementById('msgInputPlayer').value;
+            if(!txt) return;
+            if(!chats[currentUser]) chats[currentUser] = [];
+            chats[currentUser].push({r: 'suporte bank', t: txt});
+            localStorage.setItem('chats_ff_bonus', JSON.stringify(chats));
+            document.getElementById('msgInputPlayer').value = '';
+            renderChatPlayer();
+        }
+
+        function enviarRespostaAdmin() {
+            const txt = document.getElementById('respostAdmin').value;
+            if(!txt || !selectedChatUser) return;
+            chats[selectedChatUser].push({r: 'Atendente', t: txt});
+            localStorage.setItem('chats_ff_bonus', JSON.stringify(chats));
+            document.getElementById('respostAdmin').value = '';
+            renderChatAdmin();
+        }
+
+        function renderChatAdmin() {
+            const box = document.getElementById('chatAdminPrivado');
+            if(!selectedChatUser) return;
+            const msgs = chats[selectedChatUser] || [];
+            box.innerHTML = msgs.map(m => `<div class="${m.r === 'ADMIN' ? 'msg-admin' : 'msg-player'}">${m.r}: ${m.t}</div>`).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        setInterval(() => {
+            if(currentUser) renderChatPlayer();
+            if(document.getElementById('painelAdmin').style.display === 'block') atualizarAdmin();
+        }, 2000);
+    </script>
+</body>
+</html>
